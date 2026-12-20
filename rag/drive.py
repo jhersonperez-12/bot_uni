@@ -65,3 +65,4 @@ if __name__ == "__main__":
     for archivo in sorted(Path(CARPETA_DOCUMENTOS).iterdir()):
         if archivo.suffix.lower() in TIPOS:
             print(f"   - {archivo.name}")
+            

@@ -92,5 +92,5 @@ if __name__ == "__main__":
     for b in bloques:
         print(f"- {b['documento']:38s} {b['ubicacion'][:40]:40s} {len(b['texto']):5d} caracteres")
     print("\nEjemplo de un bloque (tabla de Word convertida en texto):\n")
-    ejemplo = next(b for b in bloques if "Cali" in b["ubicacion"])
+    ejemplo = next(b for b in bloques if "Pasto" in b["ubicacion"])
     print(ejemplo["texto"][:500])

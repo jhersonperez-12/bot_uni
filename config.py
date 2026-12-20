@@ -17,16 +17,19 @@ for flujo in (sys.stdin, sys.stdout, sys.stderr):
 load_dotenv()  # lee el archivo .env (si existe) y carga sus variables
 
 # De dónde salen los documentos: una carpeta de Google Drive compartida como
-# "Cualquier persona con el enlace". Para usar la suya, cambie este enlace.
+# "Cualquier persona con el enlace". Para usar la suya, pegue el enlace en el
+# archivo .env o cambie este valor. Si queda vacío, se usan los documentos que
+# ya estén en documentos/ (los crea crear_documentos.py).
 CARPETA_DRIVE = os.getenv(
     "CARPETA_DRIVE",
-    "https://drive.google.com/drive/folders/1hPsVeoEksGDCkAozOPLGIkCxSXUZOm80")
+    "https://drive.google.com/drive/folders/1k4Y0okezL-6m_F6R6_5wXKvmW7WWc5a1?usp=sharing",
+)
 
 # Dónde quedan los documentos en el computador y dónde se guarda la base vectorial
 CARPETA_DOCUMENTOS = "documentos"
-PIE_DE_PAGINA = "Documento público para clientes"   # texto que se repite en cada hoja del PDF
+PIE_DE_PAGINA = "Documento público para estudiantes"   # texto que se repite en cada hoja del PDF
 CARPETA_BASE = os.getenv("CARPETA_BASE", "base_vectorial")
-COLECCION = "superfresco"  # en ChromaDB, una colección es como una tabla
+COLECCION = "universidad"  # en ChromaDB, una colección es como una tabla
 
 # Modelos de Ollama (se descargan una vez con  ollama pull <modelo>)
 MODELO_EMBEDDINGS = os.getenv("MODELO_EMBEDDINGS", "embeddinggemma")
@@ -42,8 +45,12 @@ MODELOS_PARA_COMPARAR = ["llama3.2:3b", "gemma3:4b", "gemma4:12b", "gemma4:26b"]
 
 # Parámetros del RAG
 TAMANO_FRAGMENTO = 600       # caracteres máximos por fragmento
-FRAGMENTOS_A_RECUPERAR = 4   # cuántos fragmentos se le pasan al modelo
+FRAGMENTOS_A_RECUPERAR = 2   # cuántos fragmentos se le pasan al modelo (elegido en la evaluación)
 DISTANCIA_MAXIMA = 0.62      # si el fragmento más cercano está más lejos, no hay respuesta
+
+# Base de datos PostgreSQL donde se registran las conversaciones (sin datos personales)
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+SAL_ANONIMA = os.getenv("ANON_SALT", "unitech-anon-2026")  # para el código anónimo de persona
 
 # Canal de Telegram
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
