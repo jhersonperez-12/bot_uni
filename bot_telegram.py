@@ -17,22 +17,25 @@ from telegram.constants import ChatAction
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
 from config import TELEGRAM_TOKEN
-from rag.responder import responder
+from rag.registro import codigo_anonimo, guardar_conversacion
+from rag.responder import responder_con_detalle
 
-BIENVENIDA = ("¡Hola! Soy Fresi 🍓, el asistente virtual de SuperFresco.\n\n"
-              "Pregúnteme por sedes y horarios, domicilios, cambios y devoluciones, "
-              "el Club SuperFresco o nuestras recetas. Escriba su pregunta o toque un botón.")
+BIENVENIDA = ("¡Hola! Soy Ori 🎓, el asistente virtual de la Universidad Uni-Tech.\n\n"
+              "Pregúnteme por campus y horarios, matrícula y aranceles, becas, "
+              "trámites académicos o reglamentos. Escriba su pregunta o toque un botón.\n\n"
+              "Para mejorar el servicio, las preguntas y respuestas quedan registradas "
+              "de forma anónima.")
 
 BOTONES = ReplyKeyboardMarkup([
-    ["¿A qué hora abren en Popayán?", "¿Cuánto cuesta el domicilio?"],
-    ["¿Cómo devuelvo un producto?", "¿Cómo funciona el Club SuperFresco?"],
-    ["Quiero una receta económica"],
+    ["¿A qué hora atiende la biblioteca en Popayán?", "¿Cuánto cuesta el crédito?"],
+    ["¿Cómo cancelo una asignatura?", "¿Cómo funciona el Programa Puntos Uni-Tech?"],
+    ["¿Cómo pido un certificado de estudios?"],
 ], resize_keyboard=True)
 
 # Palabras de cortesía. Un mensaje que solo tiene estas no es una pregunta.
 CORTESIA = set("hola holi hey saludos buenas buenos buen dia dias tarde tardes noche noches "
-               "que tal como estas esta usted muy bien fresi ok vale listo perfecto genial "
-               "gracias muchas mil amable chao adios hasta luego pronto".split())
+               "que tal como estas esta usted muy bien ori profe profesor profesora ok vale "
+               "listo perfecto genial gracias muchas mil amable chao adios hasta luego pronto".split())
 
 
 def contestar_cortesia(texto):
@@ -45,7 +48,7 @@ def contestar_cortesia(texto):
     if "gracias" in palabras:
         return "¡Con gusto! 😊 Si tiene otra pregunta, aquí estoy."
     if palabras & {"chao", "adios", "luego"}:
-        return "¡Hasta pronto! Gracias por escribir a SuperFresco."
+        return "¡Hasta pronto! Gracias por escribir a la Universidad Uni-Tech."
     return BIENVENIDA
 
 
@@ -62,10 +65,21 @@ async def mensaje(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(saludo, reply_markup=BOTONES)
         return
     await update.message.chat.send_action(ChatAction.TYPING)           # muestra "escribiendo..."
-    respuesta, fuentes = await asyncio.to_thread(responder, pregunta)  # el RAG corre sin bloquear el bot
-    if fuentes:                                                         # cita el documento más relevante
-        respuesta += f"\n\n📄 Fuente: {fuentes[0].split(' (')[0]}"
+    detalle = await asyncio.to_thread(responder_con_detalle, pregunta) # el RAG corre sin bloquear el bot
+    respuesta = detalle["respuesta"]
+    if detalle["fuentes"]:                                             # cita el documento más relevante
+        respuesta += f"\n\n📄 Fuente: {detalle['fuentes'][0].split(' (')[0]}"
     await update.message.reply_text(respuesta, reply_markup=BOTONES)
+    await asyncio.to_thread(                                            # guarda sin datos personales
+        guardar_conversacion,
+        codigo=codigo_anonimo(update.effective_chat.id),
+        pregunta=pregunta,
+        respuesta=respuesta,
+        documento=detalle["documento"],
+        distancia=detalle["distancia"],
+        respondida=detalle["respondida"],
+        segundos=detalle["segundos"],
+    )
 
 
 def main():
@@ -74,7 +88,7 @@ def main():
     app = Application.builder().token(TELEGRAM_TOKEN).build()
     app.add_handler(CommandHandler("start", inicio))                          # /start
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, mensaje))  # todo lo demás
-    print("Fresi está en línea en Telegram. Ctrl+C para detenerlo.")
+    print("Ori está en línea en Telegram. Ctrl+C para detenerlo.")
     app.run_polling()                                                          # pregunta a Telegram si hay mensajes nuevos
 
 

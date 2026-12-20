@@ -1,4 +1,4 @@
-"""Carga los documentos del cliente en la base vectorial (pasos 0 a 4).
+"""Carga los documentos de la universidad en la base vectorial (pasos 0 a 4).
 
 Se corre una vez, y otra vez cada vez que cambien los documentos en Drive:
     python indexar.py
