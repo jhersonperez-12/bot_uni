@@ -7,7 +7,7 @@ import time
 
 from rag.responder import responder
 
-print("Asistente SuperFresco en consola. Escriba 'salir' para terminar.\n")
+print("Ori, asistente de la Universidad Uni-Tech, en consola. Escriba 'salir' para terminar.\n")
 while True:
     pregunta = input("Usted: ").strip()
     if not pregunta:
@@ -16,5 +16,5 @@ while True:
         break
     inicio = time.time()
     respuesta, fuentes = responder(pregunta)
-    print(f"\nFresi: {respuesta}")
+    print(f"\nOri: {respuesta}")
     print(f"  ({time.time() - inicio:.1f} s · fuentes: {'; '.join(fuentes) or 'ninguna'})\n")

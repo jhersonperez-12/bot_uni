@@ -1,7 +1,7 @@
 """Ver lo que quedó guardado en la base vectorial.
 
 Prueba:  python ver_base.py             (todas las filas, una por renglón)
-         python ver_base.py frag-0016   (una fila completa)
+         python ver_base.py frag-0000   (una fila completa)
 """
 import sys
 
@@ -13,7 +13,7 @@ if coleccion.count() == 0:
     sys.exit("La base está vacía. Corra primero:  python indexar.py")
 
 if len(sys.argv) == 1:
-    # Sin número: se listan todas las filas (como un SELECT * FROM superfresco)
+    # Sin número: se listan todas las filas (como un SELECT * FROM fragmentos)
     filas = coleccion.get(include=["documents", "metadatas", "embeddings"])
     todas = zip(filas["ids"], filas["metadatas"], filas["documents"], filas["embeddings"])
 
@@ -24,7 +24,7 @@ if len(sys.argv) == 1:
         inicio = texto.split("\n", 1)[1].replace("\n", " ")[:30] + "..."   # sin la etiqueta
         numeros = ", ".join(f"{n:.4f}" for n in vector[:3])               # 3 de los 768
         print(f"{id_:<11}{documento:<18}{inicio:<35}[{numeros}, ...]")
-    print(f"\n{coleccion.count()} filas. Para ver una completa:  python ver_base.py frag-0016")
+    print(f"\n{coleccion.count()} filas. Para ver una completa:  python ver_base.py frag-0000")
 else:
     # Con número: se muestran las cuatro cosas que guarda esa fila
     fila = coleccion.get(ids=[sys.argv[1]], include=["documents", "metadatas", "embeddings"])

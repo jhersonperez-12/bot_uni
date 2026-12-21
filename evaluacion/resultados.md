@@ -12,6 +12,18 @@
 - Los datos crudos están en `corridas/base.csv` y `corridas/k2.csv`. La columna
   `calificacion` se marcó a mano comparando cada respuesta con
   `respuesta_esperada`: `correcta`, `parcial` o `incorrecta`.
+  - La **pregunta 5** queda como `parcial` en ambas corridas porque la respuesta
+    incluye el promedio correcto (3,5) pero antes dice que «no se requiere un
+    promedio específico», lo que se contradice.
+  - La **pregunta 6** es `correcta` con 4 fragmentos y `incorrecta` con 2
+    (responde «No se menciona…» en lugar de explicar la exención de Pasto).
+  - La **pregunta 12** es `incorrecta` en ambas corridas porque, aunque acierta
+    la nota mínima (3,0), dice que no hay opción de habilitación y que la nota
+    sería 0,0.
+  - La **pregunta 7** responde bien el contenido (8 créditos) pero cita el
+    documento equivocado (`Reglamento_Academico_Pregrado.pdf` en lugar de
+    `Matricula_y_Aranceles.docx`); por eso el documento correcto en top-1 es
+    11/12 aunque el contenido sea correcto.
 
 ### Comandos para reproducir
 
@@ -25,36 +37,28 @@ python evaluacion/resumir.py evaluacion/corridas/base.csv evaluacion/corridas/k2
 
 | Configuración | Documento correcto (top-1) | Documento en fragmentos | Correctas | Parciales | Incorrectas | Rechaza otros temas | Tiempo promedio |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Base:** 4 fragmentos, `llama3.2:3b`, umbral 0.62 | 11/12 | 12/12 | 10/12 | 1/12 | 1/12 | 3/3 | 51.24 s |
-| **Ajuste (elegida):** 2 fragmentos, `llama3.2:3b`, umbral 0.62 | 11/12 | 12/12 | 11/12 | 0/12 | 1/12 | 3/3 | 10.33 s |
+| **Base:** 4 fragmentos, `llama3.2:3b`, umbral 0.62 | 11/12 | 12/12 | 10/12 | 1/12 | 1/12 | 3/3 | 31.37 s |
+| **Ajuste:** 2 fragmentos, `llama3.2:3b`, umbral 0.62 | 11/12 | 12/12 | 9/12 | 1/12 | 2/12 | 3/3 | 36.42 s |
 
 Las cuatro medidas pedidas:
 
 1. **En cuántas preguntas encuentra el documento correcto:** 11/12 en el primer
    lugar y 12/12 entre los fragmentos recuperados, en ambas configuraciones.
 2. **Cuántas respuestas son correctas, parciales o incorrectas:** base 10 / 1 / 1;
-   ajuste 11 / 0 / 1 (sobre las 12 respondibles).
+   con 2 fragmentos 9 / 1 / 2 (sobre las 12 respondibles).
 3. **Cuántas preguntas de otros temas rechaza:** 3/3 en ambas.
-4. **Cuánto tarda en promedio:** 51.24 s con 4 fragmentos y 10.33 s con 2
-   fragmentos (promedio de las 15 preguntas).
+4. **Cuánto tarda en promedio:** 31.37 s con 4 fragmentos y 36.42 s con 2
+   fragmentos (promedio de las 15 preguntas en estas corridas).
 
-## Conclusión: nos quedamos con 2 fragmentos
+## Conclusión: con estos resultados nos quedamos con 4 fragmentos
 
-`FRAGMENTOS_A_RECUPERAR = 2` (ya está así en `config.py`) mantiene la misma
-cobertura de recuperación (12/12 documentos correctos entre los fragmentos
-entregados y 11/12 en top-1), rechaza las 3 preguntas ajenas, sube las respuestas
-correctas de 10 a 11 y baja el tiempo promedio de 51.24 s a 10.33 s en este equipo
-sin tarjeta gráfica, porque el modelo lee la mitad de contexto.
+Con `FRAGMENTOS_A_RECUPERAR = 4` se obtiene el mismo alcance de recuperación
+(11/12 en top-1 y 12/12 entre los fragmentos), se rechazan igual las 3 preguntas
+de otros temas y se responde correctamente una pregunta más que con 2 fragmentos
+(10/12 frente a 9/12). Además, en estas corridas el promedio de respuesta fue
+menor con 4 fragmentos (31.37 s frente a 36.42 s) y con 2 fragmentos falló la
+pregunta 6. Por eso `config.py` queda con `FRAGMENTOS_A_RECUPERAR = 4`.
 
-El intercambio es visible en dos preguntas:
-
-- Con 2 fragmentos se corrigió la **pregunta 6** (recargo por extemporánea en
-  Pasto): el contexto más corto evitó el distractor que llevó al modelo a decir
-  "no se menciona".
-- Con 2 fragmentos empeoró la **pregunta 12** (habilitación): el fragmento del
-  artículo que explica la habilitación quedó fuera del contexto y el modelo la
-  confundió con la pérdida por inasistencia. Con 4 fragmentos había respondido
-  casi bien (faltó el tope de 4,0).
-
-Se prefiere la ganancia de calidad y velocidad; la pregunta 12 queda documentada
-como limitación conocida del modelo pequeño.
+La pregunta 12 queda documentada como limitación conocida del modelo pequeño:
+en ambas configuraciones confunde la habilitación con la pérdida por
+inasistencia.

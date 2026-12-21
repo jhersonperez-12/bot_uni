@@ -19,7 +19,7 @@ load_dotenv()  # lee el archivo .env (si existe) y carga sus variables
 # De dónde salen los documentos: una carpeta de Google Drive compartida como
 # "Cualquier persona con el enlace". Para usar la suya, pegue el enlace en el
 # archivo .env o cambie este valor. Si queda vacío, se usan los documentos que
-# ya estén en documentos/ (los crea crear_documentos.py).
+# ya estén en documentos/ (los trae rag.drive desde Drive).
 CARPETA_DRIVE = os.getenv(
     "CARPETA_DRIVE",
     "https://drive.google.com/drive/folders/1k4Y0okezL-6m_F6R6_5wXKvmW7WWc5a1?usp=sharing",
@@ -45,7 +45,7 @@ MODELOS_PARA_COMPARAR = ["llama3.2:3b", "gemma3:4b", "gemma4:12b", "gemma4:26b"]
 
 # Parámetros del RAG
 TAMANO_FRAGMENTO = 600       # caracteres máximos por fragmento
-FRAGMENTOS_A_RECUPERAR = 2   # cuántos fragmentos se le pasan al modelo (elegido en la evaluación)
+FRAGMENTOS_A_RECUPERAR = 4 # cuántos fragmentos se le pasan al modelo (elegido en la evaluación)
 DISTANCIA_MAXIMA = 0.62      # si el fragmento más cercano está más lejos, no hay respuesta
 
 # Base de datos PostgreSQL donde se registran las conversaciones (sin datos personales)
