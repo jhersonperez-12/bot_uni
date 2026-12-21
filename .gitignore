@@ -1,6 +1,10 @@
 # Entorno virtual y cachés de Python
 .venv/
+.ven/
 __pycache__/
+
+# otros
+TRABAJO/
 
 # Secretos: el token de Telegram NUNCA se sube a GitHub
 .env

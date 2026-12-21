@@ -15,13 +15,13 @@ import ollama
 from config import MODELOS_PARA_COMPARAR
 from rag.responder import responder
 
-PREGUNTA = "Vivo en Pasto y voy a pedir un domicilio de $130.000. ¿Cuánto pago de envío?"
+PREGUNTA = "Vivo en Pasto y voy a matricular 12 créditos. Mi promedio es 4,2. ¿Me cobran recargo por extemporánea?"
 
 pregunta = sys.argv[1] if len(sys.argv) > 1 else PREGUNTA
 descargados = [m.model for m in ollama.list().models]
 modelos = [m for m in MODELOS_PARA_COMPARAR if m in descargados]
 if not modelos:
-    raise SystemExit("No hay modelos para comparar. Descargue uno:  ollama pull gemma3:4b")
+    raise SystemExit("No hay modelos para comparar. Descargue uno:  ollama pull llama3.2:3b")
 
 print(f"\nPregunta: {pregunta}")
 for modelo in modelos:
